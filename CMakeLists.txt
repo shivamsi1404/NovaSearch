@@ -9,6 +9,8 @@ add_executable(NovaSearch
     app/main.cpp
     src/NovaSearch.cpp
     src/tokenizer.cpp
+    src/indexer.cpp
+    src/ranker.cpp
 )
 
 target_include_directories(NovaSearch PRIVATE include)
@@ -21,6 +23,25 @@ add_executable(test_tokenizer
 
 target_include_directories(test_tokenizer PRIVATE include)
 
+# Indexer tests
+add_executable(test_indexer
+    tests/test_indexer.cpp
+    src/indexer.cpp
+    src/tokenizer.cpp
+)
+
+target_include_directories(test_indexer PRIVATE include)
+
+# Ranker tests
+add_executable(test_ranker
+    tests/test_ranker.cpp
+    src/ranker.cpp
+    src/indexer.cpp
+    src/tokenizer.cpp
+)
+
+target_include_directories(test_ranker PRIVATE include)
+
 # Enable testing
 enable_testing()
 
@@ -28,4 +49,14 @@ enable_testing()
 add_test(
     NAME TokenizerTest
     COMMAND test_tokenizer
+)
+
+add_test(
+    NAME IndexerTest
+    COMMAND test_indexer
+)
+
+add_test(
+    NAME RankerTest
+    COMMAND test_ranker
 )

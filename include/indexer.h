@@ -8,13 +8,14 @@
 #include "tokenizer.h"
 
 class Indexer {
-private:
+public:
     // Represents a term's occurrence in a document
     struct Posting {
         int docId;
         int termFrequency;
     };
 
+private:
     // Stores metadata associated with a document
     struct DocumentInfo {
         int documentLength;
@@ -46,4 +47,9 @@ public:
     // Collection statistics
     std::size_t getDocumentCount() const;
     double getAverageDocumentLength() const;
+
+    // Index data access
+    const std::vector<Posting>* getPostings(const std::string& term) const;
+    int getDocumentLength(int docId) const;
+    int getDocumentFrequency(const std::string& term) const;
 };

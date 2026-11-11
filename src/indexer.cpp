@@ -5,10 +5,10 @@
 // Add a document to the index
 bool Indexer::addDocument(int docId, const std::string& text)
 {
-    // Reject duplicate document IDs
+    // Replace existing documents with the same ID
     if (documents.find(docId) != documents.end())
     {
-        return false;
+        removeDocument(docId);
     }
 
     // Convert document text into normalized tokens
@@ -35,9 +35,16 @@ bool Indexer::addDocument(int docId, const std::string& text)
     }
 
     // Store document metadata
+    std::vector<std::string> uniqueTerms;
+
+    for (const auto& entry : termFrequency)
+    {
+        uniqueTerms.push_back(entry.first);
+    }
+
     documents[docId] = {
         static_cast<int>(terms.size()),
-        terms
+        uniqueTerms
     };
 
     // Update collection statistics
@@ -61,19 +68,9 @@ bool Indexer::removeDocument(int docId)
 
     const DocumentInfo& document = documentIt->second;
 
-    // Count each term once for this document
-    std::unordered_map<std::string, int> termFrequency;
-
+    // Remove this document from each relevant posting list
     for (const std::string& term : document.terms)
     {
-        termFrequency[term]++;
-    }
-
-    // Remove this document from each relevant posting list
-    for (const auto& entry : termFrequency)
-    {
-        const std::string& term = entry.first;
-
         auto indexIt = invertedIndex.find(term);
 
         if (indexIt != invertedIndex.end())
@@ -160,4 +157,47 @@ double Indexer::getAverageDocumentLength() const
     }
 
     return static_cast<double>(totalDocumentLength) / totalDocuments;
+}
+
+
+// Return postings for a term
+const std::vector<Indexer::Posting>* Indexer::getPostings(
+    const std::string& term) const
+{
+    auto indexIt = invertedIndex.find(term);
+
+    if (indexIt == invertedIndex.end())
+    {
+        return nullptr;
+    }
+
+    return &indexIt->second;
+}
+
+
+// Return the length of a document
+int Indexer::getDocumentLength(int docId) const
+{
+    auto documentIt = documents.find(docId);
+
+    if (documentIt == documents.end())
+    {
+        return 0;
+    }
+
+    return documentIt->second.documentLength;
+}
+
+
+// Return the number of documents containing a term
+int Indexer::getDocumentFrequency(const std::string& term) const
+{
+    auto frequencyIt = documentFrequency.find(term);
+
+    if (frequencyIt == documentFrequency.end())
+    {
+        return 0;
+    }
+
+    return frequencyIt->second;
 }
