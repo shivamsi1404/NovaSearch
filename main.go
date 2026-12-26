@@ -69,4 +69,8 @@ if err := storeInChroma(ctx, texts, result.Embeddings); err != nil {
 	}
 	fmt.Println("Stored", len(texts), "embeddings in Chroma")
 
+if err := searchInChroma(ctx, client, "time travel"); err != nil {
+		log.Fatal(err)
+	}
+
 }
