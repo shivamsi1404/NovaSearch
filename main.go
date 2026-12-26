@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"google.golang.org/genai"
+	
 )
 
 func main() {
@@ -62,5 +63,10 @@ for i, text := range texts {
 	fmt.Println("Embeddings:", embedding)
 	fmt.Println(strings.Repeat("-", 50))
 }
+
+if err := storeInChroma(ctx, texts, result.Embeddings); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Stored", len(texts), "embeddings in Chroma")
 
 }

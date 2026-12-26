@@ -41,5 +41,7 @@ func storeInChroma(ctx context.Context, texts []string, results []*genai.Content
 	if err != nil {
 		return fmt.Errorf("store: %w", err)
 	}
+
+	println("Embedding saved successfully")
 	return nil
 }
